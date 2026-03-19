@@ -25,14 +25,34 @@ export const createUser = (request: RegisterRequestDTO): UserAuthResult => {
   const { password, ...rest } = request;
   const password_hash = hashSync(password, bcryptHashRounds);
 
+  const role = users.length === 0 ? 'Admin' : 'User';
+
   const user: User = {
     id: randomUUID(),
     password_hash,
+    role,
+    isBlocked: false,
     ...rest,
   };
   users.push(user);
 
   return { ok: true, user };
+};
+
+export const getAllUsers = () => users;
+
+export const updateUser = (id: string, updates: Partial<User>) => {
+  const user = users.find((u) => u.id === id);
+  if (!user) return null;
+  Object.assign(user, updates);
+  return user;
+};
+
+export const deleteUser = (id: string) => {
+  const index = users.findIndex((u) => u.id === id);
+  if (index === -1) return false;
+  users.splice(index, 1);
+  return true;
 };
 
 export const findUserById = (id: string): User | null => {

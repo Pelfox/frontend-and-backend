@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchProducts, deleteProduct } from '../lib/api';
 import { useRouter } from '../lib/router';
+import { useUserState } from '../lib/context';
 import type { Product } from '../lib/types';
 
 export function ProductsPage() {
@@ -8,6 +9,7 @@ export function ProductsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { navigate } = useRouter();
+  const { user } = useUserState();
 
   const loadProducts = async () => {
     setIsLoading(true);
@@ -37,16 +39,21 @@ export function ProductsPage() {
     setProducts((prev) => prev.filter((p) => p.id !== id));
   };
 
+  const isSellerOrAdmin = user?.role === 'Seller' || user?.role === 'Admin';
+  const isAdmin = user?.role === 'Admin';
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-semibold">Товары</h2>
-        <button
-          onClick={() => navigate('/products/new')}
-          className="bg-blue-600 hover:bg-blue-500 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg"
-        >
-          Создать товар
-        </button>
+        {isSellerOrAdmin && (
+          <button
+            onClick={() => navigate('/products/new')}
+            className="bg-blue-600 hover:bg-blue-500 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg"
+          >
+            Создать товар
+          </button>
+        )}
       </div>
 
       {isLoading && <p className="text-neutral-500">Загрузка...</p>}
@@ -95,18 +102,22 @@ export function ProductsPage() {
                       >
                         Подробнее
                       </button>
-                      <button
-                        onClick={() => navigate(`/products/${product.id}/edit`)}
-                        className="text-amber-600 hover:underline cursor-pointer text-sm"
-                      >
-                        Изменить
-                      </button>
-                      <button
-                        onClick={() => handleDelete(product.id)}
-                        className="text-red-600 hover:underline cursor-pointer text-sm"
-                      >
-                        Удалить
-                      </button>
+                      {isSellerOrAdmin && (
+                        <button
+                          onClick={() => navigate(`/products/${product.id}/edit`)}
+                          className="text-amber-600 hover:underline cursor-pointer text-sm"
+                        >
+                          Изменить
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="text-red-600 hover:underline cursor-pointer text-sm"
+                        >
+                          Удалить
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -118,3 +129,4 @@ export function ProductsPage() {
     </div>
   );
 }
+

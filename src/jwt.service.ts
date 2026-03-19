@@ -4,7 +4,7 @@ import { env } from 'node:process';
 import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
-const accessTokenLifetime = 10; // 15 минут (в секундах)
+const accessTokenLifetime = 15 * 60; // 15 минут (в секундах)
 const refreshTokenLifetime = 604800; // 7 дней (в секундах)
 
 const accessTokenSecret = env.JWT_ACCESS_SECRET || 'this_is_a_secret';

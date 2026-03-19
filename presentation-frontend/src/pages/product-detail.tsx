@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchProductById, deleteProduct } from '../lib/api';
 import { useRouter, useParams } from '../lib/router';
+import { useUserState } from '../lib/context';
 import type { Product } from '../lib/types';
 
 export function ProductDetailPage() {
@@ -8,6 +9,7 @@ export function ProductDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { navigate } = useRouter();
+  const { user } = useUserState();
   const params = useParams('/products/:id');
 
   const productId = params?.id;
@@ -69,6 +71,9 @@ export function ProductDetailPage() {
     return <p className="text-neutral-500">Товар не найден.</p>;
   }
 
+  const isSellerOrAdmin = user?.role === 'Seller' || user?.role === 'Admin';
+  const isAdmin = user?.role === 'Admin';
+
   return (
     <div>
       <button
@@ -87,40 +92,39 @@ export function ProductDetailPage() {
             <p className="text-sm text-neutral-800 font-mono">{product.id}</p>
           </div>
           <div>
-            <span className="text-sm font-medium text-neutral-500">
-              Категория
-            </span>
+            <span className="text-sm font-medium text-neutral-500">Категория</span>
             <p className="text-sm text-neutral-800">{product.category}</p>
           </div>
           <div>
-            <span className="text-sm font-medium text-neutral-500">
-              Описание
-            </span>
+            <span className="text-sm font-medium text-neutral-500">Описание</span>
             <p className="text-sm text-neutral-800">{product.description}</p>
           </div>
           <div>
             <span className="text-sm font-medium text-neutral-500">Цена</span>
-            <p className="text-sm text-neutral-800">
-              {product.price.toFixed(2)} ₽
-            </p>
+            <p className="text-sm text-neutral-800">{product.price.toFixed(2)} ₽</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 mt-6 pt-4 border-t border-neutral-200">
-          <button
-            onClick={() => navigate(`/products/${product.id}/edit`)}
-            className="bg-amber-500 hover:bg-amber-400 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg text-sm"
-          >
-            Редактировать
-          </button>
-          <button
-            onClick={handleDelete}
-            className="bg-red-600 hover:bg-red-500 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg text-sm"
-          >
-            Удалить
-          </button>
+          {isSellerOrAdmin && (
+            <button
+              onClick={() => navigate(`/products/${product.id}/edit`)}
+              className="bg-amber-500 hover:bg-amber-400 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg text-sm"
+            >
+              Редактировать
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              onClick={handleDelete}
+              className="bg-red-600 hover:bg-red-500 transition-colors text-white cursor-pointer px-4 py-2 rounded-lg text-sm"
+            >
+              Удалить
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
+

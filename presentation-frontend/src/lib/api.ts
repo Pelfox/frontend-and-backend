@@ -1,4 +1,4 @@
-import type { LoggedUser, Product } from './types';
+import type { LoggedUser, Product, User } from './types';
 
 export type RequestResult<T> =
   | {
@@ -235,4 +235,22 @@ export const deleteProduct = async (
   id: string,
 ): Promise<RequestResult<Record<string, never>>> => {
   return makeRequest<Record<string, never>>('DELETE', `api/products/${id}`);
+};
+
+export const fetchUsers = async (): Promise<RequestResult<User[]>> => {
+  return makeRequest<User[]>('GET', 'api/users');
+};
+
+export const updateUserRole = async (
+  id: string,
+  role: string,
+): Promise<RequestResult<User>> => {
+  return makeRequest<User>('PUT', `api/users/${id}`, { role });
+};
+
+export const blockUser = async (
+  id: string,
+  isBlocked: boolean,
+): Promise<RequestResult<User>> => {
+  return makeRequest<User>('PUT', `api/users/${id}`, { isBlocked });
 };

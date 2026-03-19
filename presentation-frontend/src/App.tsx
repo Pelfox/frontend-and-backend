@@ -1,3 +1,5 @@
+import { UsersPage } from "./pages/users";
+
 import { useUserState } from './lib/context';
 import { useRouter, useParams } from './lib/router';
 import { Layout } from './components/layout';
@@ -77,6 +79,16 @@ function Router() {
       <AuthGuard>
         <Layout>
           <ProductsPage />
+        </Layout>
+      </AuthGuard>
+    );
+  }
+
+  if (path === '/users') {
+    return (
+      <AuthGuard>
+        <Layout>
+          <UsersPage />
         </Layout>
       </AuthGuard>
     );

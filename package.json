@@ -13,7 +13,8 @@
     "dev": "tsx watch src/index.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "start": "concurrently \"pnpm run dev\" \"cd presentation-frontend && pnpm run dev\""
   },
   "dependencies": {
     "@types/express": "^5.0.6",
@@ -26,6 +27,7 @@
     "@types/bcrypt": "^6.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.3.3",
+    "concurrently": "^9.2.1",
     "eslint": "^10.0.2",
     "eslint-plugin-format": "^2.0.1",
     "prettier": "^3.8.1",

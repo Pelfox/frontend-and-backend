@@ -4,4 +4,6 @@ export interface User {
   first_name: string;
   last_name: string;
   password_hash: string;
+  role: 'Guest' | 'User' | 'Seller' | 'Admin';
+  isBlocked?: boolean;
 }

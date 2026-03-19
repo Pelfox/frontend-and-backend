@@ -1,4 +1,6 @@
 export interface User {
+  role?: string;
+  isBlocked?: boolean;
   id: string;
   email: string;
   first_name: string;

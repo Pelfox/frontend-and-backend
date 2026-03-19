@@ -1,58 +1,70 @@
-import { useState, type ReactNode } from 'react';
+import React from 'react';
 import { useUserState } from '../lib/context';
 import { useRouter } from '../lib/router';
 import { logout } from '../lib/api';
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children }: { children: React.ReactNode }) {
   const { user, setUser } = useUserState();
-  const { navigate } = useRouter();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { navigate, path } = useRouter();
 
   const handleLogout = async () => {
-    setIsLoggingOut(true);
     await logout();
     setUser(null);
-    setIsLoggingOut(false);
     navigate('/login');
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <header className="bg-white border-b border-neutral-200">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+    <div className="min-h-screen bg-neutral-50 flex flex-col">
+      <header className="bg-white border-b border-neutral-200 sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <button
               onClick={() => navigate('/products')}
-              className="text-lg font-semibold text-neutral-800 hover:text-blue-600 transition-colors cursor-pointer"
+              className="text-lg font-bold text-neutral-800 tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
             >
-              Магазин
+              ShopAdmin
             </button>
-            <nav className="flex items-center gap-4">
+            <nav className="hidden md:flex items-center gap-1">
               <button
                 onClick={() => navigate('/products')}
-                className="text-sm text-neutral-600 hover:text-blue-600 transition-colors cursor-pointer"
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${path.startsWith('/products') ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50'}`}
               >
                 Товары
               </button>
+              {user?.role === 'Admin' && (
+                <button
+                  onClick={() => navigate('/users')}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${path.startsWith('/users') ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50'}`}
+                >
+                  Пользователи
+                </button>
+              )}
             </nav>
           </div>
-          {user && (
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-neutral-600">
-                {user.first_name} {user.last_name}
-              </span>
-              <button
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="bg-red-600 hover:bg-red-500 transition-colors text-white cursor-pointer px-3 py-1.5 rounded-lg text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoggingOut ? 'Выход...' : 'Выйти'}
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-neutral-600 hidden sm:inline-block">
+              {user?.first_name} {user?.last_name} ({user?.role})
+            </span>
+            <button
+              onClick={handleLogout}
+              className="text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+            >
+              Выйти
+            </button>
+          </div>
         </div>
       </header>
-      <main className="container mx-auto px-6 py-8">{children}</main>
+
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
+        {user?.isBlocked && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+            <strong className="font-bold">Внимание! </strong>
+            <span className="block sm:inline">Ваш аккаунт заблокирован. Вы не можете выполнять действия.</span>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }
+
