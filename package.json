@@ -9,8 +9,12 @@
   "license": "MIT",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsx watch src/index.ts",
+    "build": "tsc && cpy index.html dist",
+    "build:watch": "tsc --watch --preserveWatchOutput",
+    "predev": "cpy index.html dist",
+    "html:watch": "chokidar index.html -c \"cpy index.html dist\"",
+    "serve": "serve dist",
+    "dev": "concurrently \"pnpm build:watch\" \"pnpm html:watch\" \"pnpm serve\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
@@ -23,6 +27,10 @@
     "prettier": "^3.8.1",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "chokidar-cli": "^3.0.0",
+    "concurrently": "^9.0.0",
+    "cpy-cli": "^7.0.0",
+    "serve": "^14.0.0"
   }
 }
