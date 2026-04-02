@@ -43,9 +43,39 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  // Игнорируем запросы к API и Socket.IO
+  if (url.port === '3001' || url.pathname.startsWith('/socket.io/')) {
+    return;
+  }
+
   event.respondWith(
     caches
       .match(event.request)
       .then((response) => response || fetch(event.request)),
   );
+});
+
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'Новое уведомление',
+    body: 'У вас есть новые обновления',
+  };
+
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (e) {
+      data.body = event.data.text();
+    }
+  }
+
+  const options = {
+    body: data.body,
+    icon: '/favicon-256x256.png',
+    badge: '/favicon-32x32.png',
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });

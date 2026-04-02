@@ -15,23 +15,35 @@
     "html:watch": "chokidar \"index.html\" \"manifest.json\" \"icons/**/*\" -c \"pnpm copy:static\"",
     "serve": "serve dist",
     "predev": "pnpm copy:static",
-    "dev": "concurrently \"pnpm build:watch\" \"pnpm html:watch\" \"pnpm serve\"",
+    "backend": "tsx watch src/server.ts",
+    "dev": "concurrently \"pnpm build:watch\" \"pnpm html:watch\" \"pnpm backend\" \"pnpm serve\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "serve:tls": "http-server --ssl --cert certs/certificate.pem --key certs/private_key.pem -p 3000"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^7.6.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
     "@types/node": "^25.3.3",
-    "eslint": "^10.0.2",
-    "eslint-plugin-format": "^2.0.1",
-    "prettier": "^3.8.1",
-    "ts-node": "^10.9.2",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
+    "@types/web-push": "^3.6.4",
     "chokidar-cli": "^3.0.0",
     "concurrently": "^9.0.0",
     "cpy-cli": "^7.0.0",
-    "serve": "^14.0.0"
+    "eslint": "^10.0.2",
+    "eslint-plugin-format": "^2.0.1",
+    "prettier": "^3.8.1",
+    "serve": "^14.0.0",
+    "socket.io-client": "^4.8.3",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3",
+    "web-push": "^3.6.7"
   }
 }
