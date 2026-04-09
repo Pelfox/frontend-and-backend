@@ -9,21 +9,31 @@ socket.on('taskAdded', (taskData: string) => {
 const form = document.getElementById('note-form');
 const list = document.getElementById('notes-list');
 
+interface Note {
+  id: string;
+  text: string;
+  reminder?: number;
+}
+
 /**
  * Utility-функция для загрузки заметок из localStorage.
  *
- * @returns Массив строк - загруженные заметки.
+ * @returns Массив объектов - загруженные заметки.
  */
-function getLocalNotes(): string[] {
-  return JSON.parse(localStorage.getItem('notes') || '[]');
+function getLocalNotes(): Note[] {
+  // Для совместимости со старыми данными
+  const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+  return notes.map((n: any) =>
+    typeof n === 'string' ? { id: crypto.randomUUID(), text: n } : n,
+  );
 }
 
 /**
  * Utility-функция для обновления локально-сохранённых строк в localStorage.
  *
- * @param notes Массив строк из заметок для сохранения.
+ * @param notes Массив объектов из заметок для сохранения.
  */
-function setLocalNotes(notes: string[]) {
+function setLocalNotes(notes: Note[]) {
   localStorage.setItem('notes', JSON.stringify(notes));
 }
 
@@ -36,7 +46,10 @@ function loadNotes() {
     return;
   }
   list.innerHTML = getLocalNotes()
-    .map((note) => `<li>${note}</li>`)
+    .map(
+      (note) =>
+        `<li>${note.text}${note.reminder ? ` (Напоминание: ${new Date(note.reminder).toLocaleString()})` : ''}</li>`,
+    )
     .join('');
 }
 
@@ -44,15 +57,26 @@ function loadNotes() {
  * Функция для добавления новой заметки и обновления их внутреннего хранилища.
  *
  * @param text Текст новой заметки для добавления.
+ * @param reminder Timestamp напоминания.
  */
-function addNote(text: string) {
+function addNote(text: string, reminder?: number) {
   const notes = getLocalNotes();
-  notes.push(text);
+  const id = crypto.randomUUID();
+  const note: Note = { id, text, reminder };
+  notes.push(note);
 
   setLocalNotes(notes);
   loadNotes();
 
   socket.emit('newTask', text);
+
+  if (reminder) {
+    fetch('http://localhost:3001/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, text, reminder }),
+    }).catch(console.error);
+  }
 }
 
 const publicVapidKey =
@@ -131,12 +155,19 @@ form?.addEventListener('submit', (event) => {
   const formData = new FormData(submittedForm);
 
   const text = formData.get('text')?.toString();
+  const reminderDate = formData.get('reminder')?.toString();
+
   if (!text || text.trim().length === 0) {
     console.error('Введённый текст пуст.');
     return;
   }
 
-  addNote(text.trim());
+  let reminderTimestamp: number | undefined;
+  if (reminderDate) {
+    reminderTimestamp = new Date(reminderDate).getTime();
+  }
+
+  addNote(text.trim(), reminderTimestamp);
   submittedForm.reset();
 });
 

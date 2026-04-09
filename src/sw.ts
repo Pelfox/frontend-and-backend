@@ -58,9 +58,10 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = {
+  let data: any = {
     title: 'Новое уведомление',
     body: 'У вас есть новые обновления',
+    data: {},
   };
 
   if (event.data) {
@@ -71,11 +72,46 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const options = {
+  const options: any = {
     body: data.body,
     icon: '/favicon-256x256.png',
     badge: '/favicon-32x32.png',
+    data: data.data,
   };
 
+  if (data.data && data.data.id) {
+    options.actions = [{ action: 'snooze', title: 'Отложить на 5 минут' }];
+  }
+
   event.waitUntil(self.registration.showNotification(data.title, options));
+});
+
+self.addEventListener('notificationclick', (event: any) => {
+  event.notification.close();
+
+  if (event.action === 'snooze') {
+    const { id, text } = event.notification.data || {};
+    if (id && text) {
+      event.waitUntil(
+        fetch('http://localhost:3001/postpone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, text }),
+        }).catch(console.error),
+      );
+    }
+  } else {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window' }).then((clientList) => {
+        for (const client of clientList) {
+          if (client.url === '/' && 'focus' in client) {
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow('/');
+        }
+      }),
+    );
+  }
 });

@@ -28,6 +28,78 @@ webPush.setVapidDetails(
 );
 
 let subscriptions: webPush.PushSubscription[] = [];
+const activeTimers: Map<string, NodeJS.Timeout> = new Map();
+
+function sendNotification(id: string, text: string) {
+  const payload = JSON.stringify({
+    title: 'Напоминание!',
+    body: text,
+    data: { id, text },
+  });
+
+  const notifications = subscriptions.map((sub) =>
+    webPush.sendNotification(sub, payload).catch((err) => {
+      console.error('Ошибка отправки push-уведомления:', err);
+      if (err.statusCode === 410 || err.statusCode === 404) {
+        subscriptions = subscriptions.filter(
+          (s) => s.endpoint !== sub.endpoint,
+        );
+      }
+    }),
+  );
+
+  Promise.all(notifications);
+}
+
+app.post('/schedule', (req, res) => {
+  const { id, text, reminder } = req.body;
+
+  if (!id || !text || !reminder) {
+    res.status(400).json({ error: 'Missing parameters' });
+    return;
+  }
+
+  const delay = reminder - Date.now();
+  if (delay <= 0) {
+    sendNotification(id, text);
+    res.status(200).json({ message: 'Sent immediately' });
+    return;
+  }
+
+  if (activeTimers.has(id)) {
+    clearTimeout(activeTimers.get(id));
+  }
+
+  const timer = setTimeout(() => {
+    sendNotification(id, text);
+    activeTimers.delete(id);
+  }, delay);
+
+  activeTimers.set(id, timer);
+  res.status(200).json({ message: 'Scheduled' });
+});
+
+app.post('/postpone', (req, res) => {
+  const { id, text } = req.body;
+
+  if (!id || !text) {
+    res.status(400).json({ error: 'Missing parameters' });
+    return;
+  }
+
+  if (activeTimers.has(id)) {
+    clearTimeout(activeTimers.get(id));
+  }
+
+  const delay = 5 * 60 * 1000; // 5 минут
+  const timer = setTimeout(() => {
+    sendNotification(id, text);
+    activeTimers.delete(id);
+  }, delay);
+
+  activeTimers.set(id, timer);
+  res.status(200).json({ message: 'Postponed' });
+});
 
 app.post('/subscribe', (req, res) => {
   const subscription = req.body;
@@ -64,6 +136,7 @@ io.on('connection', (socket) => {
     const payload = JSON.stringify({
       title: 'Новая задача!',
       body: `Добавлена задача: ${taskData}`,
+      data: { text: taskData },
     });
 
     const notifications = subscriptions.map((sub) =>

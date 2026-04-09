@@ -32,11 +32,12 @@
     <form id="note-form" class="row">
       <input
         type="text"
-        class="col-9"
+        class="col-6"
         name="text"
         placeholder="Введите заметку"
         required
       />
+      <input type="datetime-local" class="col-3" name="reminder" />
       <button class="col-3" type="submit">Добавить</button>
     </form>
     <ul id="notes-list"></ul>
