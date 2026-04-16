@@ -1,38 +1,17 @@
 import { env } from "node:process";
-import { DataTypes, Sequelize } from "sequelize";
+import mongoose, { Schema } from "mongoose";
 
-export const sequelize = new Sequelize(env.DATABASE_DSN!);
+export const db = mongoose.connect(env.DATABASE_DSN!);
 
-export const User = sequelize.define(
-  "User",
+const userSchema = new Schema(
   {
-    id: {
-      type: DataTypes.BIGINT,
-      allowNull: false,
-      primaryKey: true,
-      autoIncrement: true,
-    },
-    first_name: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    last_name: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    age: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
+    first_name: { type: String, required: true },
+    last_name: { type: String, required: true },
+    age: { type: Number, required: true },
   },
   {
-    tableName: "users",
-    createdAt: "created_at",
-    updatedAt: "updated_at",
+    timestamps: true,
   },
 );
 
-export async function initializeDatabase(): Promise<void> {
-  await sequelize.authenticate();
-  await sequelize.sync();
-}
+export const User = mongoose.model("User", userSchema);

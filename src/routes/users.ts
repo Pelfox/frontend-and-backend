@@ -14,7 +14,7 @@ usersRouter.post("/", async (req, res) => {
 
 usersRouter.get("/", async (req, res) => {
   try {
-    const users = await User.findAll();
+    const users = await User.find();
     return res.status(200).json(users);
   } catch (err) {
     return res.status(500).json({ message: (err as Error).message });
@@ -23,8 +23,8 @@ usersRouter.get("/", async (req, res) => {
 
 usersRouter.get("/:id", async (req, res) => {
   try {
-    const users = await User.findOne({ where: { id: req.params.id } });
-    return res.status(200).json(users);
+    const user = await User.findById(req.params.id);
+    return res.status(200).json(user);
   } catch (err) {
     return res.status(500).json({ message: (err as Error).message });
   }
@@ -32,10 +32,20 @@ usersRouter.get("/:id", async (req, res) => {
 
 usersRouter.patch("/:id", async (req, res) => {
   try {
-    const user = await User.update(req.body, {
-      where: { id: req.params.id },
-      returning: true,
-    });
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: req.body,
+      },
+      {
+        new: true,
+      },
+    );
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
     return res.status(200).json(user);
   } catch (err) {
     return res.status(500).json({ message: (err as Error).message });
@@ -44,7 +54,7 @@ usersRouter.patch("/:id", async (req, res) => {
 
 usersRouter.delete("/:id", async (req, res) => {
   try {
-    await User.destroy({ where: { id: req.params.id } });
+    await User.findByIdAndDelete(req.params.id);
     return res.status(204);
   } catch (err) {
     return res.status(500).json({ message: (err as Error).message });
