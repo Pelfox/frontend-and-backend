@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { User } from "../database.js";
+import { cache } from "../cache.js";
 
 export const usersRouter: Router = Router();
 
@@ -12,7 +13,7 @@ usersRouter.post("/", async (req, res) => {
   }
 });
 
-usersRouter.get("/", async (req, res) => {
+usersRouter.get("/", cache(60), async (req, res) => {
   try {
     const users = await User.find();
     return res.status(200).json(users);
@@ -21,7 +22,7 @@ usersRouter.get("/", async (req, res) => {
   }
 });
 
-usersRouter.get("/:id", async (req, res) => {
+usersRouter.get("/:id", cache(60), async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     return res.status(200).json(user);
