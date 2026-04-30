@@ -14,9 +14,6 @@
     "suspicious": "warn",
     "style": "off"
   },
-  "rules": {
-    "oxc(no-async-endpoint-handlers)": "off"
-  },
   "env": {
     "node": true
   },
