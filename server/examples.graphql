@@ -1,0 +1,73 @@
+# 1. Получить все книги с авторами.
+query GetBooks {
+	books {
+		id
+		title
+		publishedYear
+		author {
+			id
+			name
+		}
+	}
+}
+
+# 2. Получить одну книгу по id.
+query GetBookById {
+	book(id: "1") {
+		id
+		title
+		description
+		author {
+			name
+			books {
+				title
+			}
+		}
+	}
+}
+
+# 3. Получить всех авторов с их книгами.
+query GetAuthors {
+	authors {
+		id
+		name
+		bio
+		books {
+			id
+			title
+		}
+	}
+}
+
+# 4. Создать автора.
+mutation CreateAuthor {
+	createAuthor(
+		input: {
+			name: "Аркадий и Борис Стругацкие"
+			bio: "Советские писатели-фантасты и соавторы."
+		}
+	) {
+		id
+		name
+		bio
+	}
+}
+
+# 5. Создать книгу для существующего автора.
+mutation CreateBook {
+	createBook(
+		input: {
+			title: "Пикник на обочине"
+			description: "Фантастическая повесть о Зоне и цене человеческого желания."
+			publishedYear: 1972
+			authorId: "4"
+		}
+	) {
+		id
+		title
+		publishedYear
+		author {
+			name
+		}
+	}
+}
