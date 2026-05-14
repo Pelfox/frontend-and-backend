@@ -1,34 +1,33 @@
 {
-  "name": "frontend-and-backend",
-  "type": "module",
-  "version": "1.0.0",
-  "private": true,
-  "packageManager": "pnpm@10.33.2",
-  "description": "",
-  "author": "Aleksey Demchenkov <contact@pelfox.dev>",
-  "license": "MIT",
-  "main": "dist/index.js",
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsx watch src/index.ts",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint . --fix",
-    "format": "oxfmt --write .",
-    "test:balance": "sh scripts/test-load-balancing.sh"
-  },
-  "dependencies": {
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
-    "mongoose": "^9.6.1",
-    "redis": "^5.12.1"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^25.6.0",
-    "oxfmt": "^0.47.0",
-    "oxlint": "^1.62.0",
-    "ts-node": "^10.9.2",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.3"
-  }
+	"name": "frontend-and-backend",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"packageManager": "pnpm@11.1.1",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview",
+		"analyze": "tsc && vite build",
+		"check": "biome check",
+		"check:fix": "biome check --fix"
+	},
+	"dependencies": {
+		"@tailwindcss/vite": "^4.3.0",
+		"@tanstack/react-router": "^1.169.2",
+		"@tanstack/router-plugin": "^1.167.35",
+		"lucide-react": "^1.14.0",
+		"react": "^19.2.6",
+		"react-dom": "^19.2.6",
+		"tailwindcss": "^4.3.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.15",
+		"@types/react": "^19.2.14",
+		"@types/react-dom": "^19.2.3",
+		"@vitejs/plugin-react": "^6.0.1",
+		"rollup-plugin-visualizer": "^7.0.1",
+		"typescript": "^6.0.3",
+		"vite": "^8.0.12"
+	}
 }
